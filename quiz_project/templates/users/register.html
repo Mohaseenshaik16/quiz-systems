@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Quiz System{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="logo">
+        🎯 Quiz Master
+    </div>
+    
+    <h2 class="text-center mb-4">Create Account</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" 
+                   placeholder="Choose a username" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" name="email" 
+                   placeholder="Enter your email" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="first_name" class="form-label">First Name</label>
+            <input type="text" class="form-control" id="first_name" name="first_name" 
+                   placeholder="Your first name" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="last_name" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="last_name" name="last_name" 
+                   placeholder="Your last name" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="password1" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password1" name="password1" 
+                   placeholder="Create a strong password" required>
+            <div class="form-text">Use at least 8 characters with letters and numbers.</div>
+        </div>
+        
+        <div class="mb-4">
+            <label for="password2" class="form-label">Confirm Password</label>
+            <input type="password" class="form-control" id="password2" name="password2" 
+                   placeholder="Re-enter your password" required>
+        </div>
+        
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Register Now</button>
+        </div>
+    </form>
+    
+    <div class="text-center mt-4">
+        <p>Already have an account? <a href="{% url 'login' %}" class="text-decoration-none">Login here</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ subcategory.name }} - Quiz Setup{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-dark p-3 rounded">
+                    <li class="breadcrumb-item"><a href="{% url 'quiz_home' %}" class="text-white">Categories</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'category_detail' subcategory.category.id %}" class="text-white">{{ subcategory.category.name }}</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">{{ subcategory.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-body text-center p-5">
+                    <h1 class="display-1">{{ subcategory.icon }}</h1>
+                    <h2 class="mb-3">{{ subcategory.name }}</h2>
+                    <p class="lead mb-4">{{ subcategory.description|default:"Choose your difficulty level to start the quiz." }}</p>
+                    
+                    <hr class="my-4">
+                    
+                    <h4 class="mb-4">Select Difficulty Level</h4>
+                    
+                    <div class="row">
+                        {% for difficulty in difficulties %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card difficulty-card {% if forloop.counter0 == 0 %}bg-success{% elif forloop.counter0 == 1 %}bg-warning{% else %}bg-danger{% endif %} text-white">
+                                <div class="card-body">
+                                    <h3>{{ difficulty }}</h3>
+                                    <p class="small">
+                                        {% if difficulty == 'Easy' %}
+                                            5 Simple Questions
+                                        {% elif difficulty == 'Medium' %}
+                                            5 Moderate Questions
+                                        {% else %}
+                                            5 Challenging Questions
+                                        {% endif %}
+                                    </p>
+                                    <a href="{% url 'take_quiz' subcategory.id difficulty %}" class="btn btn-light mt-2">
+                                        Start {{ difficulty }} Quiz
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .difficulty-card {
+        transition: transform 0.3s;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    .difficulty-card:hover {
+        transform: scale(1.05);
+    }
+    .breadcrumb {
+        background: rgba(0,0,0,0.3) !important;
+    }
+</style>
+{% endblock %}

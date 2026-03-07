@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Categories{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="text-center mb-4 text-white">🎯 Choose a Quiz Category</h1>
+            <p class="text-center text-white mb-5">Select a category to start testing your knowledge!</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-lg category-card">
+                <div class="card-body text-center">
+                    <h1 class="display-1">{{ category.icon }}</h1>
+                    <h3 class="card-title">{{ category.name }}</h3>
+                    <p class="card-text">{{ category.description|default:"Test your knowledge in this category" }}</p>
+                    <a href="{% url 'category_detail' category.id %}" class="btn btn-primary btn-lg">
+                        Explore {{ category.name }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No categories available yet. Please add some in the admin panel.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .category-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border-radius: 15px;
+        border: none;
+        background: rgba(255, 255, 255, 0.95);
+        min-height: 300px;
+    }
+    .category-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important;
+    }
+    .btn-primary {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 25px;
+        padding: 10px 30px;
+    }
+</style>
+{% endblock %}

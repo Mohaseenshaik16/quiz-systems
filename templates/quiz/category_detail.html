@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Subcategories{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-dark p-3 rounded">
+                    <li class="breadcrumb-item"><a href="{% url 'quiz_home' %}" class="text-white">Categories</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">{{ category.name }}</li>
+                </ol>
+            </nav>
+            
+            <h1 class="text-center mb-4 text-white">
+                <span class="display-4">{{ category.icon }}</span> {{ category.name }} Topics
+            </h1>
+            <p class="text-center text-white mb-5">{{ category.description }}</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for subcategory in subcategories %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-lg subcategory-card">
+                <div class="card-body text-center">
+                    <h1 class="display-2">{{ subcategory.icon }}</h1>
+                    <h3 class="card-title">{{ subcategory.name }}</h3>
+                    <p class="card-text">{{ subcategory.description|default:"Test your knowledge in this topic" }}</p>
+                    <a href="{% url 'subcategory_detail' subcategory.id %}" class="btn btn-outline-primary">
+                        Start Quiz →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                No subcategories available in this category yet.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .subcategory-card {
+        transition: all 0.3s;
+        border-radius: 15px;
+        border: none;
+        background: rgba(255, 255, 255, 0.95);
+        min-height: 250px;
+    }
+    .subcategory-card:hover {
+        transform: scale(1.05);
+        background: white;
+    }
+    .breadcrumb {
+        background: rgba(0,0,0,0.3) !important;
+    }
+    .breadcrumb a:hover {
+        color: #ffd700 !important;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

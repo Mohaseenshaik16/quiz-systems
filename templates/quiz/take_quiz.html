@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+
+{% block title %}Taking Quiz: {{ subcategory.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .timer {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #dc3545;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        display: inline-block;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+    }
+    .timer.warning {
+        color: #ffc107;
+        animation: pulse 1s infinite;
+    }
+    .timer.danger {
+        color: #dc3545;
+        animation: pulse 0.5s infinite;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    .progress {
+        height: 10px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .question-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .option-label {
+        display: block;
+        padding: 15px 20px;
+        margin: 10px 0;
+        background: #f8f9fa;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .option-label:hover {
+        background: #e9ecef;
+        border-color: #667eea;
+    }
+    .option-label.selected {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    input[type="radio"] {
+        display: none;
+    }
+    .nav-button {
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        margin: 0 5px;
+    }
+    .question-number {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        background: #e9ecef;
+        border-radius: 50%;
+        margin-right: 10px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .question-number.answered {
+        background: #28a745;
+        color: white;
+    }
+    .question-number.current {
+        background: #667eea;
+        color: white;
+        transform: scale(1.2);
+    }
+</style>
+
+<!-- Timer Display -->
+<div class="timer" id="timer">10:00</div>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-dark p-3 rounded">
+                    <li class="breadcrumb-item"><a href="{% url 'quiz_home' %}" class="text-white">Categories</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'category_detail' subcategory.category.id %}" class="text-white">{{ subcategory.category.name }}</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'subcategory_detail' subcategory.id %}" class="text-white">{{ subcategory.name }}</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">{{ difficulty }} Level</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+        <!-- AI Generated Indicator -->
+    {% if ai_generated %}
+    <div class="alert alert-info text-center mb-3">
+        🤖 <strong>AI-Generated Quiz!</strong> These questions were created just for you by ChatGPT.
+    </div>
+    {% endif %}
+    
+    <!-- Progress Bar -->
+    <div class="progress mb-4">
+        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+             id="progressBar" role="progressbar" style="width: 0%"></div>
+    </div>
+    
+    <!-- Question Navigation Pills -->
+    <div class="text-center mb-4" id="questionNav">
+        {% for question in questions %}
+        <span class="question-number" 
+              onclick="showQuestion({{ forloop.counter }})"
+              id="nav{{ forloop.counter }}">
+            {{ forloop.counter }}
+        </span>
+        {% endfor %}
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">{{ subcategory.name }} Quiz - {{ difficulty }} Level</h3>
+                    <small>Answer all questions before time runs out!</small>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" id="quizForm">
+                        {% csrf_token %}
+                        
+                        {% for question in questions %}
+                        <div class="question-card" id="question{{ forloop.counter }}" 
+                             {% if forloop.counter > 1 %}style="display: none;"{% endif %}>
+                            <h4 class="mb-4">
+                                <span class="badge bg-primary me-2">Question {{ forloop.counter }}</span>
+                                {{ question.question_text }}
+                            </h4>
+                            
+                            <div class="options">
+                                <label class="option-label" id="label_q{{ question.id }}_1">
+                                    <input type="radio" name="question_{{ question.id }}" value="1" 
+                                           onchange="selectOption({{ question.id }}, 1, {{ forloop.counter }})">
+                                    A. {{ question.option1 }}
+                                </label>
+                                <label class="option-label" id="label_q{{ question.id }}_2">
+                                    <input type="radio" name="question_{{ question.id }}" value="2"
+                                           onchange="selectOption({{ question.id }}, 2, {{ forloop.counter }})">
+                                    B. {{ question.option2 }}
+                                </label>
+                                <label class="option-label" id="label_q{{ question.id }}_3">
+                                    <input type="radio" name="question_{{ question.id }}" value="3"
+                                           onchange="selectOption({{ question.id }}, 3, {{ forloop.counter }})">
+                                    C. {{ question.option3 }}
+                                </label>
+                                <label class="option-label" id="label_q{{ question.id }}_4">
+                                    <input type="radio" name="question_{{ question.id }}" value="4"
+                                           onchange="selectOption({{ question.id }}, 4, {{ forloop.counter }})">
+                                    D. {{ question.option4 }}
+                                </label>
+                            </div>
+                            
+                            <!-- Navigation Buttons -->
+                            <div class="mt-4 text-center">
+                                {% if forloop.counter > 1 %}
+                                <button type="button" class="btn btn-secondary nav-button" 
+                                        onclick="showQuestion({{ forloop.counter|add:'-1' }})">
+                                    ← Previous
+                                </button>
+                                {% endif %}
+                                
+                                {% if forloop.last %}
+                                <button type="submit" class="btn btn-success nav-button" id="submitBtn">
+                                    Submit Quiz
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-primary nav-button" 
+                                        onclick="showQuestion({{ forloop.counter|add:'1' }})">
+                                    Next →
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Timer variables
+    let timeLeft = 600; // 10 minutes in seconds
+    const timerDisplay = document.getElementById('timer');
+    let timerInterval;
+    let warningShown = false;
+    
+    // Quiz variables
+    let currentQuestion = 1;
+    const totalQuestions = {{ questions|length }};
+    let answers = {};
+    let answeredCount = 0;
+    
+    // Load saved answers from localStorage
+    function loadAnswers() {
+        const saved = localStorage.getItem('quiz_answers_{{ subcategory.id }}_{{ difficulty }}');
+        if (saved) {
+            answers = JSON.parse(saved);
+            answeredCount = Object.keys(answers).length;
+            
+            // Restore selected options
+            Object.keys(answers).forEach(qId => {
+                const optionValue = answers[qId];
+                const label = document.getElementById(`label_q${qId}_${optionValue}`);
+                if (label) {
+                    label.classList.add('selected');
+                    const radio = label.querySelector('input');
+                    if (radio) radio.checked = true;
+                }
+            });
+            
+            updateProgress();
+            updateNavNumbers();
+        }
+    }
+    
+    // Select option
+    function selectOption(questionId, optionValue, questionNum) {
+        // Remove selected class from all labels for this question
+        for (let i = 1; i <= 4; i++) {
+            const label = document.getElementById(`label_q${questionId}_${i}`);
+            if (label) {
+                label.classList.remove('selected');
+            }
+        }
+        
+        // Add selected class to chosen label
+        const selectedLabel = document.getElementById(`label_q${questionId}_${optionValue}`);
+        if (selectedLabel) {
+            selectedLabel.classList.add('selected');
+        }
+        
+        // Save answer
+        answers[questionId] = optionValue;
+        localStorage.setItem('quiz_answers_{{ subcategory.id }}_{{ difficulty }}', JSON.stringify(answers));
+        
+        // Update progress
+        answeredCount = Object.keys(answers).length;
+        updateProgress();
+        
+        // Mark question as answered in nav
+        const navElement = document.getElementById('nav' + questionNum);
+        if (navElement) {
+            navElement.classList.add('answered');
+        }
+    }
+    
+    // Update progress bar
+    function updateProgress() {
+        const progress = (answeredCount / totalQuestions) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        document.getElementById('progressBar').innerHTML = answeredCount + '/' + totalQuestions;
+    }
+    
+    // Update navigation numbers
+    function updateNavNumbers() {
+        for (let i = 1; i <= totalQuestions; i++) {
+            const navElement = document.getElementById('nav' + i);
+            if (navElement) {
+                // Check if this question is answered
+                const questionCard = document.getElementById('question' + i);
+                if (questionCard) {
+                    const radios = questionCard.querySelectorAll('input[type="radio"]');
+                    let isAnswered = false;
+                    radios.forEach(radio => {
+                        if (radio.checked) isAnswered = true;
+                    });
+                    if (isAnswered) {
+                        navElement.classList.add('answered');
+                    }
+                }
+            }
+        }
+    }
+    
+    // Navigate between questions
+    function showQuestion(num) {
+        document.getElementById('question' + currentQuestion).style.display = 'none';
+        document.getElementById('question' + num).style.display = 'block';
+        
+        // Update current indicator in nav
+        document.getElementById('nav' + currentQuestion).classList.remove('current');
+        document.getElementById('nav' + num).classList.add('current');
+        
+        currentQuestion = num;
+    }
+    
+    // Timer function
+    function startTimer() {
+        timerInterval = setInterval(function() {
+            timeLeft--;
+            
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Add warning classes
+            if (timeLeft <= 60) {
+                timerDisplay.className = 'timer danger';
+                if (!warningShown) {
+                    alert('⚠️ Only 1 minute remaining! Hurry up!');
+                    warningShown = true;
+                }
+            } else if (timeLeft <= 180) {
+                timerDisplay.className = 'timer warning';
+                if (!warningShown && timeLeft <= 175) {
+                    alert('⏰ 3 minutes remaining!');
+                    warningShown = true;
+                }
+            }
+            
+            // Auto-submit when time runs out
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert('⏱️ Time\'s up! Submitting your quiz...');
+                document.getElementById('quizForm').submit();
+            }
+        }, 1000);
+    }
+    
+    // Warn before submitting if questions unanswered
+    document.getElementById('quizForm').addEventListener('submit', function(e) {
+        if (answeredCount < totalQuestions) {
+            if (!confirm(`You have answered ${answeredCount} out of ${totalQuestions} questions. Are you sure you want to submit?`)) {
+                e.preventDefault();
+                return false;
+            }
+        }
+        // Clear saved answers on submit
+        localStorage.removeItem('quiz_answers_{{ subcategory.id }}_{{ difficulty }}');
+    });
+    
+    // Initialize on page load
+    window.onload = function() {
+        loadAnswers();
+        startTimer();
+        document.getElementById('nav1').classList.add('current');
+    };
+</script>
+{% endblock %}

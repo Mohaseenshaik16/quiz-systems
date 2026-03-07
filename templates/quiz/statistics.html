@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}My Statistics{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4 text-white">📊 Your Performance Statistics</h1>
+    
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h1 class="display-1">{{ total_quizzes }}</h1>
+                    <h5>Total Quizzes Taken</h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h1 class="display-1">{{ avg_score }}%</h1>
+                    <h5>Average Score</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3>Performance by Category</h3>
+                </div>
+                <div class="card-body">
+                    {% for stat in category_stats %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ stat.name }}</strong>
+                            <span>{{ stat.avg }}% ({{ stat.count }} quizzes)</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: {{ stat.avg }}%"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center">No data yet. Take some quizzes!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

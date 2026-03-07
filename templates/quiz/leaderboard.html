@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4 text-white">🏆 Global Leaderboard</h1>
+    
+    <div class="row">
+        <!-- Leaderboard Table -->
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">Top Performers</h3>
+                </div>
+                <div class="card-body">
+                    {% if leaderboard %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>User</th>
+                                    <th>Avg Score</th>
+                                    <th>Quizzes</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in leaderboard %}
+                                <tr {% if user.user__username == request.user.username %}class="table-primary fw-bold"{% endif %}>
+                                    <td>
+                                        {% if forloop.counter == 1 %}
+                                        <span class="badge bg-warning fs-6">🥇 #1</span>
+                                        {% elif forloop.counter == 2 %}
+                                        <span class="badge bg-secondary fs-6">🥈 #2</span>
+                                        {% elif forloop.counter == 3 %}
+                                        <span class="badge bg-bronze fs-6">🥉 #3</span>
+                                        {% else %}
+                                        <span class="badge bg-info">#{{ forloop.counter }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ user.user__userprofile__avatar|default:"👤" }}
+                                        {{ user.user__first_name|default:user.user__username }}
+                                    </td>
+                                    <td>
+                                        <strong>{{ user.avg_score|floatformat:1 }}%</strong>
+                                    </td>
+                                    <td>{{ user.quizzes_taken }}</td>
+                                    <td>
+                                        {% if user.avg_score >= 80 %}
+                                        <span class="badge bg-success">Expert</span>
+                                        {% elif user.avg_score >= 60 %}
+                                        <span class="badge bg-info">Advanced</span>
+                                        {% elif user.avg_score >= 40 %}
+                                        <span class="badge bg-warning">Intermediate</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Beginner</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-5">
+                        <h1 class="display-1">🏆</h1>
+                        <h3>No leaderboard data yet</h3>
+                        <p>Be the first to take a quiz and appear on the leaderboard!</p>
+                        <a href="{% url 'quiz_home' %}" class="btn btn-primary">Take a Quiz</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Stats Card -->
+        <div class="col-md-4">
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Your Stats</h4>
+                </div>
+                <div class="card-body text-center">
+                    <h1 class="display-1">{{ user.userprofile.avatar|default:"👤" }}</h1>
+                    <h3>{{ user.first_name|default:user.username }}</h3>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <h2 class="text-primary">{{ user_rank|default:"-" }}</h2>
+                            <p class="text-muted">Global Rank</p>
+                        </div>
+                        <div class="col-6">
+                            <h2 class="text-success">{{ user_avg|floatformat:1 }}%</h2>
+                            <p class="text-muted">Avg Score</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h2>{{ user_total }}</h2>
+                            <p class="text-muted">Quizzes Taken</p>
+                        </div>
+                    </div>
+                    
+                    {% if user_rank %}
+                    <div class="alert alert-info mt-3">
+                        {% if user_rank <= 3 %}
+                        🎉 You're in the TOP 3! Amazing!
+                        {% elif user_rank <= 10 %}
+                        🌟 You're in the TOP 10! Keep going!
+                        {% else %}
+                        💪 You're ranked #{{ user_rank }}. Keep practicing!
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Call to Action -->
+            <div class="card shadow-lg bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>Want to climb the ranks?</h4>
+                    <p>Take more quizzes and improve your average score!</p>
+                    <a href="{% url 'quiz_home' %}" class="btn btn-light">Start Quiz Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-bronze {
+        background-color: #cd7f32;
+        color: white;
+    }
+    .table-primary {
+        border-left: 5px solid #667eea;
+    }
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+</style>
+{% endblock %}

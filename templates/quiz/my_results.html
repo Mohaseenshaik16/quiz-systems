@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}My Quiz History{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="text-center mb-4 text-white">📊 My Quiz History</h1>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    {% if results %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Topic</th>
+                                    <th>Difficulty</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in results %}
+                                <tr>
+                                    <td>{{ result.subcategory.category.name }}</td>
+                                    <td>{{ result.subcategory.name }}</td>
+                                    <td>
+                                        <span class="badge {% if result.difficulty == 'Easy' %}bg-success{% elif result.difficulty == 'Medium' %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ result.difficulty }}
+                                        </span>
+                                    </td>
+                                    <td>{{ result.score }}/{{ result.total_questions }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {% if result.percentage >= 70 %}bg-success{% elif result.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ result.percentage }}%;">
+                                                {{ result.percentage|floatformat:1 }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ result.completed_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'quiz_result' result.id %}" class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-5">
+                        <h1 class="display-1">📭</h1>
+                        <h3>No quizzes taken yet</h3>
+                        <p class="lead">Start your first quiz now!</p>
+                        <a href="{% url 'quiz_home' %}" class="btn btn-primary btn-lg">Take a Quiz</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

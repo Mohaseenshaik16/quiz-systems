@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Profile - Quiz System{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="logo">
+        👤 Edit Profile
+    </div>
+    
+    <h2 class="text-center mb-4">Update Your Profile</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label class="form-label">Avatar</label>
+            <div class="d-flex gap-2">
+                {% for avatar in avatars %}
+                    <label class="avatar-option">
+                        <input type="radio" name="avatar" value="{{ avatar }}" 
+                               {% if avatar == current_avatar %}checked{% endif %}>
+                        <div class="avatar-display display-4">{{ avatar }}</div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="preferred_category" class="form-label">Preferred Quiz Category</label>
+            <select class="form-select" id="preferred_category" name="preferred_category">
+                <option value="Academic" {% if profile.preferred_category == 'Academic' %}selected{% endif %}>Academic</option>
+                <option value="Entertainment" {% if profile.preferred_category == 'Entertainment' %}selected{% endif %}>Entertainment</option>
+                <option value="General" {% if profile.preferred_category == 'General' %}selected{% endif %}>General Knowledge</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label for="preferred_difficulty" class="form-label">Preferred Difficulty</label>
+            <select class="form-select" id="preferred_difficulty" name="preferred_difficulty">
+                <option value="Easy" {% if profile.preferred_difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                <option value="Medium" {% if profile.preferred_difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="Hard" {% if profile.preferred_difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label for="first_name" class="form-label">First Name</label>
+            <input type="text" class="form-control" id="first_name" name="first_name" 
+                   value="{{ user.first_name }}">
+        </div>
+        
+        <div class="mb-4">
+            <label for="last_name" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="last_name" name="last_name" 
+                   value="{{ user.last_name }}">
+        </div>
+        
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Update Profile</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.avatar-option {
+    cursor: pointer;
+    text-align: center;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+.avatar-option:hover {
+    border-color: #667eea;
+    background-color: #f8f9fa;
+}
+.avatar-option input[type="radio"] {
+    display: none;
+}
+.avatar-option input[type="radio"]:checked + .avatar-display {
+    transform: scale(1.2);
+    color: #667eea;
+}
+</style>
+{% endblock %}

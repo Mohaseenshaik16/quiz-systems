@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Quiz System{% endblock %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-3">
+        <!-- Sidebar -->
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <h3 class="mb-3">{{ user.username }}</h3>
+                <h1 class="display-1">{{ user.userprofile.avatar }}</h1>
+                <p class="text-muted">{{ user.email }}</p>
+                <hr>
+                <h5>Preferences</h5>
+                <p><strong>Category:</strong> {{ user.userprofile.preferred_category }}</p>
+                <p><strong>Difficulty:</strong> {{ user.userprofile.preferred_difficulty }}</p>
+                <a href="{% url 'update_profile' %}" class="btn btn-outline-primary btn-sm mt-2">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <!-- Main Content -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">🎯 Your Dashboard</h3>
+            </div>
+            <div class="card-body">
+                <h4>Welcome, {{ user.first_name }}!</h4>
+                <p class="lead">Ready to test your knowledge?</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card text-center text-white bg-success mb-3">
+                            <div class="card-body">
+                                <h1 class="display-4">{{ total_quizzes|default:"0" }}</h1>
+                                <h5>Quizzes Taken</h5>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card text-center text-white bg-info mb-3">
+                            <div class="card-body">
+                                <h1 class="display-4">{{ avg_score|default:"0" }}%</h1>
+                                <h5>Average Score</h5>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card text-center text-white bg-warning mb-3">
+                            <div class="card-body">
+                                <h1 class="display-4">🏆</h1>
+                                <h5>Rank: #{{ user_rank|default:"-" }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- QUICK ACTIONS SECTION with ALL buttons -->
+                <div class="mt-4">
+                    <h5>Quick Actions</h5>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                        <a href="{% url 'quiz_home' %}" class="btn btn-primary me-md-2">🎯 Take a Quiz</a>
+                        <a href="{% url 'my_results' %}" class="btn btn-outline-primary">📊 My Results</a>
+                        <a href="{% url 'quiz_statistics' %}" class="btn btn-outline-info">📈 Statistics</a>
+                        <a href="{% url 'leaderboard' %}" class="btn btn-outline-warning">🏆 Leaderboard</a>
+                        <a href="{% url 'update_profile' %}" class="btn btn-outline-secondary">⚙️ Edit Profile</a>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-danger ms-auto">🚪 Logout</a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

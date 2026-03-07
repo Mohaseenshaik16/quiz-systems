@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Quiz System{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="logo">
+        🎯 Quiz Master
+    </div>
+    
+    <h2 class="text-center mb-4">Welcome Back</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" 
+                   placeholder="Enter your username" required>
+        </div>
+        
+        <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" 
+                   placeholder="Enter your password" required>
+        </div>
+        
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Login</button>
+        </div>
+    </form>
+    
+    <div class="text-center mt-4">
+        <p>New user? <a href="{% url 'register' %}" class="text-decoration-none">Create account</a></p>
+    </div>
+</div>
+{% endblock %}
