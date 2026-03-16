@@ -3,10 +3,6 @@ import json
 import random
 from django.conf import settings
 
-# 👇 ADD THIS LINE RIGHT HERE (line 6)
-print("⚡ DEBUG: Checking for HF_API_TOKEN in settings...")
-print("⚡ Token exists?", hasattr(settings, 'HF_API_TOKEN'))
-
 def get_hf_token():
     """Safely get Hugging Face token from settings"""
     try:
@@ -26,57 +22,82 @@ def generate_questions(topic, difficulty, num_questions=5):
         print("❌ No HF token found, using sample questions")
         return generate_sample_questions(topic, difficulty, num_questions)
     
-    # Use a free text generation model
+    # CORRECT Hugging Face Inference API format
     API_URL = "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2"
     headers = {"Authorization": f"Bearer {HF_TOKEN}"}
     
-    prompt = f"""Generate {num_questions} multiple choice questions about {topic} at {difficulty} difficulty level.
-    
-    Return ONLY a valid JSON array with this structure:
-    [
-        {{
-            "question": "Question text",
-            "options": ["Option A", "Option B", "Option C", "Option D"],
-            "correct": 1,
-            "explanation": "Explanation"
-        }}
-    ]"""
+    # Simplified prompt for better results
+    prompt = f"Generate a {difficulty} multiple choice question about {topic}. Format: Question|Option1|Option2|Option3|Option4|CorrectOptionNumber|Explanation"
     
     try:
-        response = requests.post(API_URL, headers=headers, json={
-            "inputs": prompt,
-            "parameters": {"max_new_tokens": 2000}
-        })
+        print("📡 Calling Hugging Face API...")
+        response = requests.post(
+            API_URL, 
+            headers=headers, 
+            json={
+                "inputs": prompt,
+                "parameters": {
+                    "max_length": 200,
+                    "temperature": 0.7
+                }
+            },
+            timeout=30
+        )
         
         if response.status_code == 200:
             result = response.json()
             print("✅ API call successful!")
-            # Parse and return questions
-            return parse_questions(result)
+            
+            # Parse the response
+            if isinstance(result, list) and len(result) > 0:
+                generated_text = result[0].get('generated_text', '')
+                print(f"Generated: {generated_text}")
+                
+                # Try to parse the generated text into a question
+                return parse_generated_text(generated_text, topic, difficulty)
+            else:
+                print("Unexpected response format")
+                
         else:
             print(f"❌ API Error: {response.status_code}")
-            return generate_sample_questions(topic, difficulty, num_questions)
+            print(f"Response: {response.text}")
             
     except Exception as e:
         print(f"❌ Error: {str(e)}")
-        return generate_sample_questions(topic, difficulty, num_questions)
+    
+    print("📚 Falling back to sample questions")
+    return generate_sample_questions(topic, difficulty, 1)
 
-def parse_questions(response):
-    """Parse API response and extract questions"""
+def parse_generated_text(text, topic, difficulty):
+    """Parse the generated text into question format"""
     try:
-        # This is simplified - you'll need to adapt based on actual response format
-        if isinstance(response, list) and len(response) > 0:
-            generated_text = response[0].get('generated_text', '')
-            # Parse JSON from text
-            import re
-            json_match = re.search(r'\[.*\]', generated_text, re.DOTALL)
-            if json_match:
-                return json.loads(json_match.group())
+        # Split by | character
+        parts = text.split('|')
+        if len(parts) >= 7:
+            question = {
+                "question": parts[0].strip(),
+                "options": [
+                    parts[1].strip(),
+                    parts[2].strip(),
+                    parts[3].strip(),
+                    parts[4].strip()
+                ],
+                "correct": int(parts[5].strip()),
+                "explanation": parts[6].strip()
+            }
+            return [question]
     except:
         pass
-    return generate_sample_questions("", "", 5)
+    
+    # If parsing fails, create a simple question from the text
+    return [{
+        "question": text[:100] + "..." if len(text) > 100 else text,
+        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "correct": 1,
+        "explanation": f"This is a {difficulty} level question about {topic}."
+    }]
 
-def generate_sample_questions(topic, difficulty, num_questions=5):
+def generate_sample_questions(topic, difficulty, num_questions=1):
     """Generate sample questions as fallback"""
     print(f"📚 Using sample questions for {topic}")
     questions = []

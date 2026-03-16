@@ -131,4 +131,4 @@ LOGIN_URL = '/users/login/'
 LOGIN_REDIRECT_URL = '/users/dashboard/'
 LOGOUT_REDIRECT_URL = '/users/login/'
 # OpenAI API Key for ChatGPT integration
-OPENAI_API_KEY = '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'
+HUGGINGFACE_API_KEY = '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'

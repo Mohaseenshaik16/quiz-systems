@@ -132,5 +132,4 @@ LOGIN_REDIRECT_URL = '/users/dashboard/'
 LOGOUT_REDIRECT_URL = '/users/login/'
 
 # Hugging Face API Token
-HUGGINGFACE_API_KEY = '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'
-
+HF_API_TOKEN = 'hf_yBSIGRwGxy1BmtGTekGsHUpUoeJAwXyPFh'
